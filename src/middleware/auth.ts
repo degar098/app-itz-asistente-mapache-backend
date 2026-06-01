@@ -19,7 +19,6 @@ if (!process.env.AUTH0_AUDIENCE || !process.env.AUTH0_ISSUER_BASE_URL) {
   throw new Error("Faltan las variables de entorno AUTH0_AUDIENCE o AUTH0_ISSUER_BASE_URL");
 }
 
-// 2. Usamos 'as string' para deshabilitar el error del compilador estricto
 export const jwtCheck = auth({
   audience: process.env.AUTH0_AUDIENCE as string,
   issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL as string,
