@@ -25,6 +25,9 @@ const tareaSchema = new mongoose.Schema({
     },
     completado: {
         type: Date
+    },
+    imageUrl: {
+        type: String
     }
 }, { timestamps: { createdAt: 'creado', updatedAt: false } });
 

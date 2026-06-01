@@ -1,15 +1,22 @@
 import { Request, Response } from "express";
 import Tarea from "../models/tareaModel.js";
-
+import cloudinary from 'cloudinary';
 export const crearTarea = async (req: Request, res: Response): Promise<any> => {
     try {
         const { titulo, categorias_id, indice } = req.body;
+
+        let imageUrl: string | undefined;
+
+        if (req.file) {
+            imageUrl = await uploadImage(req.file as Express.Multer.File);
+        }
 
         const tarea = new Tarea({
             user_id: req.userId,
             titulo,
             categorias_id,
-            indice
+            indice,
+            imageUrl
         });
 
         await tarea.save();
@@ -82,4 +89,13 @@ export const eliminarTarea = async (req: Request, res: Response): Promise<any> =
         console.log(error);
         res.status(500).json({ message: 'Error al eliminar la tarea' });
     }
+};
+
+const uploadImage = async (file: Express.Multer.File) => {
+    const base64Image = Buffer.from(file.buffer).toString("base64");
+    const dataUri = "data:" + file.mimetype + ";base64," + base64Image;
+
+    const uploadResponse = await cloudinary.v2.uploader.upload(dataUri);
+
+    return uploadResponse.secure_url;
 };
