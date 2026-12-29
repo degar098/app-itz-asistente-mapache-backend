@@ -32,6 +32,7 @@ export const jwtParse = async (req: Request, res: Response, next: NextFunction):
         return res.status(401).json({message: 'Authorizacion denegada'})
     }
     const token = authorization.split(" ")[1] || " ";
+    // decode no revisa la firma. No importa porque jwtCheck corre antes en todas las rutas
     try{
         const decoded = jwt.decode(token) as jwt.JwtPayload;
         const auth0Id = decoded.sub;

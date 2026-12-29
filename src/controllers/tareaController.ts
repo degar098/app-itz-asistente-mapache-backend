@@ -13,7 +13,7 @@ export const crearTarea = async (req: Request, res: Response): Promise<any> => {
         if (categorias_id && !(await categoriaEsDelUsuario(categorias_id, req.userId)))
             return res.status(404).json({ message: 'Categoría no encontrada' });
 
-        // Las tareas nuevas van al final de la lista
+        // Al final de la lista
         const ultima = await Tarea.findOne({ user_id: req.userId }).sort({ indice: -1 });
         const indice = ultima ? Number(ultima.indice) + 1 : 0;
 
@@ -73,6 +73,7 @@ export const actualizarTarea = async (req: Request, res: Response): Promise<any>
         if (titulo) actualizacion['titulo'] = titulo;
         if (indice !== undefined) actualizacion['indice'] = indice;
         if (estatus === 'completado') actualizacion['completado'] = new Date();
+        // Si se reabre, ya no tiene fecha de terminada
         if (estatus === 'pendiente') actualizacion['completado'] = null;
         if (categorias_id !== undefined) actualizacion['categorias_id'] = categorias_id;
 
@@ -92,7 +93,8 @@ export const actualizarTarea = async (req: Request, res: Response): Promise<any>
     }
 };
 
-// Guarda el orden de las tareas: la posición en la lista es el nuevo índice
+// Recibe los ids ya ordenados, la posición de cada uno es su indice. El filtro por user_id hace
+// que un id de otro usuario simplemente no actualice nada.
 export const ordenarTareas = async (req: Request, res: Response): Promise<any> => {
     try {
         const { ids } = req.body as { ids: string[] };

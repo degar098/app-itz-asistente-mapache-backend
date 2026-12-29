@@ -35,7 +35,7 @@ export const eliminarCategoria = async (req: Request, res: Response): Promise<an
         if (!categoria)
             return res.status(404).json({ message: 'Categoría no encontrada' });
 
-        // Las tareas se conservan, solo quedan sin categoría
+        // Las tareas no se borran, quedan sin categoría
         const filtro: Record<string, any> = { user_id: req.userId, categorias_id: categoria._id };
         await Tarea.updateMany(
             filtro,

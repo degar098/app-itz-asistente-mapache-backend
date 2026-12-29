@@ -3,7 +3,7 @@ import User from '../models/userModel.js'
 
 export const createUser = async(req:Request, res:Response):Promise<any>=>{
     try {
-        // El ID sale del token ya verificado por jwtCheck, nunca del body
+        // Del token y no del body, si no cualquiera podría mandar el id de otra persona
         const auth0Id = req.auth?.payload.sub;
         const {email} = req.body;
 

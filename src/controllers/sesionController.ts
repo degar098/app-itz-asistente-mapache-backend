@@ -6,7 +6,7 @@ export const iniciarSesion = async (req: Request, res: Response): Promise<any> =
     try {
         const { type, duracion_minutos, tareas_id } = req.body;
 
-        // La tarea ligada debe ser del mismo usuario
+        // 404 y no 403, para no confirmar que la tarea existe
         if (tareas_id && !(await Tarea.exists({ _id: tareas_id, user_id: req.userId })))
             return res.status(404).json({ message: 'Tarea no encontrada' });
 

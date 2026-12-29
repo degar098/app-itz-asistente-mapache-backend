@@ -13,7 +13,7 @@ const upload = multer({
 
 router.post('/', jwtCheck, jwtParse, upload.single('imageFile'), validateTareaRequest, crearTarea);
 router.get('/', jwtCheck, jwtParse, listarTareas);
-// Va antes de /:id para que "orden" no se tome como un id
+// Antes de /:id, si no Express toma "orden" como un id
 router.patch('/orden', jwtCheck, jwtParse, validateOrdenTareasRequest, ordenarTareas);
 router.patch('/:id', jwtCheck, jwtParse, validateActualizarTareaRequest, actualizarTarea);
 router.delete('/:id', jwtCheck, jwtParse, eliminarTarea);
