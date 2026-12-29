@@ -1,9 +1,21 @@
 import { Request, Response } from "express";
 import Tarea from "../models/tareaModel.js";
+import Categoria from "../models/categoriaModel.js";
 import cloudinary from 'cloudinary';
+
+const categoriaEsDelUsuario = (id: string, userId: string) =>
+    Categoria.exists({ _id: id, user_id: userId });
+
 export const crearTarea = async (req: Request, res: Response): Promise<any> => {
     try {
-        const { titulo, categorias_id, indice } = req.body;
+        const { titulo, categorias_id } = req.body;
+
+        if (categorias_id && !(await categoriaEsDelUsuario(categorias_id, req.userId)))
+            return res.status(404).json({ message: 'Categoría no encontrada' });
+
+        // Las tareas nuevas van al final de la lista
+        const ultima = await Tarea.findOne({ user_id: req.userId }).sort({ indice: -1 });
+        const indice = ultima ? Number(ultima.indice) + 1 : 0;
 
         let imageUrl: string | undefined;
 
@@ -37,7 +49,7 @@ export const listarTareas = async (req: Request, res: Response): Promise<any> =>
 
         const skip = (parseInt(pagina) - 1) * parseInt(limite);
         const tareas = await Tarea.find(filtro)
-            .sort({ indice: 1 })
+            .sort({ indice: 1, creado: 1 })
             .skip(skip)
             .limit(parseInt(limite));
 
@@ -51,18 +63,23 @@ export const listarTareas = async (req: Request, res: Response): Promise<any> =>
 export const actualizarTarea = async (req: Request, res: Response): Promise<any> => {
     try {
         const { id } = req.params;
-        const { estatus, titulo, indice } = req.body;
+        const { estatus, titulo, indice, categorias_id } = req.body;
+
+        if (categorias_id && !(await categoriaEsDelUsuario(categorias_id, req.userId)))
+            return res.status(404).json({ message: 'Categoría no encontrada' });
 
         const actualizacion: Record<string, any> = {};
         if (estatus) actualizacion['estatus'] = estatus;
         if (titulo) actualizacion['titulo'] = titulo;
         if (indice !== undefined) actualizacion['indice'] = indice;
         if (estatus === 'completado') actualizacion['completado'] = new Date();
+        if (estatus === 'pendiente') actualizacion['completado'] = null;
+        if (categorias_id !== undefined) actualizacion['categorias_id'] = categorias_id;
 
         const tarea = await Tarea.findOneAndUpdate(
             { _id: id, user_id: req.userId },
             actualizacion,
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         if (!tarea)
@@ -72,6 +89,27 @@ export const actualizarTarea = async (req: Request, res: Response): Promise<any>
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: 'Error al actualizar la tarea' });
+    }
+};
+
+// Guarda el orden de las tareas: la posición en la lista es el nuevo índice
+export const ordenarTareas = async (req: Request, res: Response): Promise<any> => {
+    try {
+        const { ids } = req.body as { ids: string[] };
+
+        await Tarea.bulkWrite(
+            ids.map((id, indice) => ({
+                updateOne: {
+                    filter: { _id: id, user_id: req.userId },
+                    update: { $set: { indice } }
+                }
+            }))
+        );
+
+        res.status(200).json({ message: 'Orden actualizado' });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: 'Error al ordenar las tareas' });
     }
 };
 

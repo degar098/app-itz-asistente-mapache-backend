@@ -9,6 +9,7 @@ import morgan from 'morgan';
 import userRoutes from './routes/userRoutes.js';
 import tareaRoutes from './routes/tareaRoutes.js';
 import sesionRoutes from './routes/sesionRoutes.js';
+import categoriaRoutes from './routes/categoriaRoutes.js';
 import {v2 as cloudinary} from 'cloudinary';
 
 cloudinary.config({
@@ -43,6 +44,7 @@ app.get('/', async (_req: Request, res: Response) => {
 app.use('/api/user', userRoutes);
 app.use('/api/task', tareaRoutes);
 app.use('/api/sessions', sesionRoutes);
+app.use('/api/categories', categoriaRoutes);
 
 const port = process.env.port || 3000;
 

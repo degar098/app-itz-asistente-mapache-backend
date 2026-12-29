@@ -14,8 +14,10 @@ API de **Asistente Mapache**, una aplicación de productividad para estudiantes 
 ## Funcionalidades
 
 - **Autenticación con Auth0:** la API valida los tokens JWT (RS256) en todas las rutas de `/api`.
-- **Tareas por usuario** con estado, orden e imagen opcional (máximo 5 MB) almacenada en Cloudinary.
-- **Sesiones Pomodoro** con tipo, duración, estado e historial filtrable por fecha y tipo.
+- **Tareas por usuario** con estado, categoría, orden e imagen opcional (máximo 5 MB) almacenada en Cloudinary.
+- **Categorías** con color. Al eliminar una, sus tareas se conservan.
+- **Sesiones Pomodoro** ligadas a una tarea, que se pueden pausar y retomar, con historial filtrable por fecha y tipo.
+- **Datos aislados:** cada consulta se filtra por el usuario del token, y no se pueden ligar tareas o categorías ajenas.
 - **Validación** de los datos de entrada con express-validator.
 
 ## Tecnologías
@@ -39,18 +41,22 @@ Todas las rutas de `/api` requieren el encabezado `Authorization: Bearer <token>
 | PUT | `/api/user` | Actualizar nombre y número de control |
 | GET | `/api/task` | Listar tareas (`estatus`, `categorias_id`, `pagina`, `limite`) |
 | POST | `/api/task` | Crear tarea (`multipart/form-data`, imagen en `imageFile`) |
-| PATCH | `/api/task/:id` | Actualizar título, estado u orden |
+| PATCH | `/api/task/orden` | Guardar el orden de la lista (`ids`) |
+| PATCH | `/api/task/:id` | Actualizar título, estado, categoría u orden |
 | DELETE | `/api/task/:id` | Eliminar tarea |
+| GET | `/api/categories` | Listar categorías |
+| POST | `/api/categories` | Crear categoría (`nombre`, `color`) |
+| DELETE | `/api/categories/:id` | Eliminar categoría |
 | GET | `/api/sessions` | Historial de sesiones (`from`, `to`, `type`) |
-| POST | `/api/sessions` | Iniciar una sesión Pomodoro |
-| PATCH | `/api/sessions/:id` | Marcar como completada, pausada o cancelada |
+| POST | `/api/sessions` | Iniciar una sesión Pomodoro (`tareas_id` opcional) |
+| PATCH | `/api/sessions/:id` | Pausar, retomar, completar o cancelar |
 | GET | `/health` | Comprobar que el servicio está en línea (sin token) |
 
 ## Estructura
 
 ```
 src/
-├── controllers/  # Lógica de usuarios, tareas y sesiones
+├── controllers/  # Lógica de usuarios, tareas, categorías y sesiones
 ├── middleware/   # Autenticación y validación
 ├── models/       # Esquemas de Mongoose
 ├── routes/       # Definición de rutas

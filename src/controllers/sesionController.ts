@@ -1,9 +1,14 @@
 import { Request, Response } from "express";
 import SesionPomodoro from "../models/sesionPomodoroModel.js";
+import Tarea from "../models/tareaModel.js";
 
 export const iniciarSesion = async (req: Request, res: Response): Promise<any> => {
     try {
         const { type, duracion_minutos, tareas_id } = req.body;
+
+        // La tarea ligada debe ser del mismo usuario
+        if (tareas_id && !(await Tarea.exists({ _id: tareas_id, user_id: req.userId })))
+            return res.status(404).json({ message: 'Tarea no encontrada' });
 
         const sesion = new SesionPomodoro({
             user_id: req.userId,
@@ -33,7 +38,7 @@ export const actualizarSesion = async (req: Request, res: Response): Promise<any
         const sesion = await SesionPomodoro.findOneAndUpdate(
             { _id: id, user_id: req.userId },
             actualizacion,
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         if (!sesion)
