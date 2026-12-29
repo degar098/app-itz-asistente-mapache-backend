@@ -42,7 +42,7 @@ export const jwtParse = async (req: Request, res: Response, next: NextFunction):
 
         if(!user){
             console.log("jwtParse - !user find Autorización denegada")
-            return res.sendStatus(401).json({message:"Authorización denegada"})
+            return res.status(401).json({message:"Authorización denegada"})
         }
         req.auth0Id=auth0Id as string;
         req.userId=user._id.toString();
